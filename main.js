@@ -8,6 +8,16 @@ window.onresize = function(event) {
 	measure();
 };
 
+document.addEventListener("fullscreenchange", function() {
+	FSOn = !!document.fullscreenElement;
+	measure();
+});
+
+document.addEventListener("webkitfullscreenchange", function() {
+	FSOn = !!document.webkitFullscreenElement;
+	measure();
+});
+
 
 function init() {
 	muteMusic = false;
@@ -129,35 +139,53 @@ function measure() {
         canvasElement.height = canvasHeight;
 
         calcOffset();
+    } else {
+        var viewportWidth = (window.innerWidth > 0) ? window.innerWidth : screen.width;
+        var viewportHeight = (window.innerHeight > 0) ? window.innerHeight : screen.height;
+        var canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
+        var viewportRatio = viewportWidth / viewportHeight;
+        var renderedWidth;
+        var renderedHeight;
+
+        if (viewportRatio > canvasRatio) {
+            renderedHeight = viewportHeight;
+            renderedWidth = renderedHeight * canvasRatio;
+        } else {
+            renderedWidth = viewportWidth;
+            renderedHeight = renderedWidth / canvasRatio;
+        }
+
+        canvasElement.style.width = renderedWidth + "px";
+        canvasElement.style.height = renderedHeight + "px";
+        canvasElement.style.left = ((viewportWidth - renderedWidth) / 2) + "px";
+        canvasElement.style.top = ((viewportHeight - renderedHeight) / 2) + "px";
+
+        canvasWidth = renderedWidth;
+        canvasHeight = renderedHeight;
     }
 }
 
 function goFullScreen() {
-    if(canvasElement.requestFullScreen)
-        canvasElement.requestFullScreen();
-    else if(canvasElement.webkitRequestFullScreen)
-        canvasElement.webkitRequestFullScreen();
-    else if(canvasElement.mozRequestFullScreen)
-        canvasElement.mozRequestFullScreen();
-    
-    FSOn = true;
-    measure();
+    var fullscreenElement = document.documentElement;
+    var request =
+        fullscreenElement.requestFullscreen ||
+        fullscreenElement.webkitRequestFullscreen ||
+        fullscreenElement.mozRequestFullScreen;
+
+    if (request)
+        request.call(fullscreenElement);
 }
 
 function exitFullScreen() {
-    if (document.exitFullscreen)
-        document.exitFullscreen();
-    else if (document.webkitExitFullscreen)
-        document.webkitExitFullscreen();
-    else if (document.mozCancelFullScreen)
-        document.mozCancelFullScreen();
-    
-    FSOn = false;
-    measure();
+    var exit = document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen;
+
+    if (exit)
+        exit.call(document);
 }
 
 function drawFullscreenButton() {
-	/*
 	canvas.fillStyle = "white";
 	canvas.font = cwh(30) + "px Arial";
 	canvas.textAlign = "center";
@@ -165,14 +193,4 @@ function drawFullscreenButton() {
 		canvas.fillText("EXIT FULLSCREEN", cwh(CANVAS_WIDTH / 2) + os.x, cwh(CANVAS_HEIGHT - BAR_HEIGHT / 2 + BAR_TEXT_FIX) + os.y);
 	else
 		canvas.fillText("GO FULLSCREEN",  cwh(CANVAS_WIDTH / 2) + os.x, cwh(CANVAS_HEIGHT - BAR_HEIGHT / 2 + BAR_TEXT_FIX) + os.y);
-		
-	// fix fullscreen cancelled bug
-	if(window.innerWidth == screen.width && window.innerHeight == screen.height) {
-		if (!FSOn)
-			FSOn = true;
-	} else {
-		if (FSOn)
-			FSOn = false;
-	}
-	*/
 }
