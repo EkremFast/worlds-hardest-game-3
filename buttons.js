@@ -351,15 +351,13 @@ function continueButton() {
         initIntermission();
 }
 function clickButtons() {
-    if (onButton("fs??")) {
+    if (onButton("fs")) {
 	    //playSFX(sfx_click);
-        //justClicked = true;
-        /*
+        justClicked = true;
         if (FSOn)
         	exitFullScreen();
     	else
         	goFullScreen();
-        */
     } else if (onButton("pl_playGame")) {
 	    //playSFX(sfx_click);
 		//localStorage.clear();
